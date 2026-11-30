@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131b">
+  <meta name="description" content="Sosyal ağınızı keşfedin, bağlantı yollarını bulun ve akıllı arkadaş önerilerini inceleyin.">
+  <title>Orbit — Sosyal Ağ Analiz Stüdyosu</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Orbit ana sayfa">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>orbit<span class="brand-dot">.</span><small>SOSYAL GRAF STÜDYOSU</small></span>
+      </a>
+      <label class="scenario-control">
+        <span class="sr-only">Hazır ağ senaryosu</span>
+        <select id="scenarioSelect" aria-label="Hazır ağ senaryosu"></select>
+      </label>
+      <div class="search-wrap">
+        <span aria-hidden="true">⌕</span>
+        <input id="userSearch" type="search" placeholder="Kişi ara…" autocomplete="off" aria-label="Kişi ara">
+        <div id="searchResults" class="search-results" hidden></div>
+      </div>
+      <label class="profile-control">
+        <span>AKTİF PROFİL</span>
+        <select id="profileSelect" aria-label="Aktif profil"></select>
+      </label>
+    </header>
+
+    <main class="dashboard">
+      <aside class="left-column">
+        <section class="panel profile-panel">
+          <div class="section-heading"><span>PROFİL KARTI</span><span class="live-dot">AĞDA</span></div>
+          <div id="profileCard"></div>
+        </section>
+
+        <section class="panel friends-panel">
+          <div class="section-heading"><span>ARKADAŞLAR</span><span id="friendCount" class="count-pill">0</span></div>
+          <div id="friendsList" class="friends-list"></div>
+        </section>
+
+        <section class="panel manage-panel">
+          <div class="section-heading"><span>AĞINI BÜYÜT</span></div>
+          <form id="addUserForm" class="compact-form">
+            <label class="field-label" for="newUserName">Yeni kullanıcı</label>
+            <div class="input-row">
+              <input id="newUserName" name="name" placeholder="Ad Soyad" required maxlength="70">
+              <button class="icon-button" type="submit" title="Kullanıcı ekle" aria-label="Kullanıcı ekle">＋</button>
+            </div>
+            <div class="input-row split-row">
+              <input id="newUserRole" name="role" placeholder="Meslek" maxlength="70">
+              <input id="newUserCity" name="city" placeholder="Şehir" maxlength="50">
+            </div>
+            <input id="newUserInterests" name="interests" placeholder="İlgi alanları, virgülle ayır">
+          </form>
+          <form id="addFriendForm" class="compact-form friend-form">
+            <label class="field-label" for="friendSelect">Yeni arkadaşlık</label>
+            <div class="input-row">
+              <select id="friendSelect" required aria-label="Arkadaş eklenecek kullanıcı"></select>
+              <button class="icon-button" type="submit" title="Arkadaş ekle" aria-label="Arkadaş ekle">↗</button>
+            </div>
+          </form>
+          <div class="panel-divider"></div>
+          <form id="pathForm" class="compact-form">
+            <label class="field-label" for="pathTarget">BAĞLANTI YOLU BUL</label>
+            <div class="input-row">
+              <select id="pathTarget" required aria-label="Bağlantı hedefi"></select>
+              <button class="icon-button path-submit" type="submit" title="En kısa yolu bul" aria-label="En kısa yolu bul">⌁</button>
+            </div>
+            <div id="pathResult" class="path-result">Bir hedef seçerek bağlantı zincirini keşfet.</div>
+          </form>
+        </section>
+      </aside>
+
+      <section class="panel map-panel">
+        <div class="map-header">
+          <div>
+            <div class="section-heading"><span>CANLI AĞ HARİTASI</span><span class="live-dot">GERÇEK ZAMANLI</span></div>
+            <h1>İnsanlar, <span>bağlantılar.</span></h1>
+            <p id="mapSubtitle">Ağındaki yakınlıkları ve yeni yolları keşfet.</p>
+          </div>
+          <div class="map-actions">
+            <button id="resetPath" class="subtle-button" type="button">Yolu temizle</button>
+            <span class="map-zoom">⌖ <span id="mapUserCount">0</span> kişi</span>
+          </div>
+        </div>
+        <div class="map-canvas">
+          <svg id="networkMap" viewBox="0 0 760 590" role="img" aria-label="Etkileşimli sosyal ağ haritası">
+            <defs>
+              <radialGradient id="mapGlow"><stop offset="0" stop-color="#32407a" stop-opacity=".25"></stop><stop offset="1" stop-color="#111522" stop-opacity="0"></stop></radialGradient>
+              <filter id="nodeGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3" result="blur"></feGaussianBlur><feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>
+            </defs>
+            <circle cx="380" cy="295" r="290" fill="url(#mapGlow)"></circle>
+            <g id="mapEdges"></g>
+            <g id="mapHighlights"></g>
+            <g id="mapNodes"></g>
+          </svg>
+          <div id="mapEmpty" class="map-empty" hidden></div>
+          <div id="mapNotice" class="map-notice" hidden></div>
+          <div class="map-legend">
+            <span><i class="legend-dot self-dot"></i> Sen</span>
+            <span><i class="legend-dot friend-dot"></i> Arkadaş</span>
+            <span><i class="legend-dot suggested-dot"></i> Öneri</span>
+            <span><i class="legend-line"></i> Bağlantı yolu</span>
+          </div>
+        </div>
+        <div class="map-footer">
+          <div class="community-note"><span class="community-icon">◉</span><span><b id="communityCount">0</b> ayrı topluluk <small>renkler toplulukları gösterir</small></span></div>
+          <div class="map-hint">Düğüme tıklayarak profili seç <span>↖</span></div>
+        </div>
+      </section>
+
+      <aside class="right-column">
+        <section class="panel recommendations-panel">
+          <div class="section-heading"><span>SANA ÖZEL</span><span class="sparkle">✳</span></div>
+          <div class="recommend-title"><div><h2>Tanıyor olabilirsin</h2><p>Ortak noktalarınız olan kişiler</p></div><span class="ai-badge">AI <i>•</i> MATCH</span></div>
+          <div id="recommendationsList" class="recommendations-list"></div>
+        </section>
+
+        <section class="panel stats-panel">
+          <div class="section-heading"><span>AĞININ NABZI</span><span class="live-dot">CANLI</span></div>
+          <div class="stat-grid">
+            <div class="stat-card"><span>TOPLAM KİŞİ</span><b id="statUsers">0</b><small>● ağdaki profiller</small></div>
+            <div class="stat-card"><span>BAĞLANTILAR</span><b id="statEdges">0</b><small>● arkadaşlık ilişkisi</small></div>
+          </div>
+          <div class="influencer-row"><span>EN ÇOK BAĞLANTISI OLAN</span><div id="influencersList"></div></div>
+        </section>
+
+        <section class="panel benchmark-panel">
+          <div class="section-heading"><span>PERFORMANS LAB</span><span class="benchmark-chip">BENCHMARK</span></div>
+          <div class="benchmark-heading"><h2>Ne kadar hızlı?</h2><button id="runBenchmarks" class="run-button" type="button">Çalıştır <span>↗</span></button></div>
+          <p class="benchmark-description">Aynı algoritmalar · iki farklı ağ boyutu</p>
+          <div class="benchmark-table-wrap">
+            <table>
+              <thead><tr><th>ALGORİTMA</th><th>100 KİŞİ</th><th>10.000 KİŞİ</th></tr></thead>
+              <tbody id="benchmarkRows"><tr><td colspan="3" class="benchmark-placeholder">Hız testini çalıştırmak için tıkla.</td></tr></tbody>
+            </table>
+          </div>
+          <div id="benchmarkStatus" class="benchmark-status">Süreler performance.now() ile ölçülür.</div>
+        </section>
+      </aside>
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+</body>
+</html>

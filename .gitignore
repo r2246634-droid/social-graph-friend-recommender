@@ -1,0 +1,11 @@
+node_modules/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Local debug logs
+npm-debug.log*
+yarn-debug.log*
